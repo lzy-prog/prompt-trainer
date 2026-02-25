@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 提示词训练营 | 学会让AI自主工作</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .main {
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+        }
+
+        .principle {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .principle h3 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .principle-number {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .example-box {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .example-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .example-bad {
+            border-left: 3px solid var(--danger);
+        }
+
+        .example-good {
+            border-left: 3px solid var(--success);
+        }
+
+        .example-bad .example-label {
+            color: var(--danger);
+        }
+
+        .example-good .example-label {
+            color: var(--success);
+        }
+
+        .practice-area {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .practice-area h3 {
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--text);
+            font-size: 1rem;
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .template-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .template-card h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .template-card pre {
+            background: var(--bg);
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            color: var(--text-muted);
+        }
+
+        .copy-btn {
+            background: var(--border);
+            color: var(--text);
+            border: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .tip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .tip h4 {
+            color: var(--warning);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .tip p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🦞</div>
+            <span>OpenClaw 提示词训练营</span>
+        </div>
+        <nav class="nav">
+            <button class="nav-btn active" data-section="home">首页</button>
+            <button class="nav-btn" data-section="tutorial">教程</button>
+            <button class="nav-btn" data-section="practice">练习场</button>
+            <button class="nav-btn" data-section="templates">模板库</button>
+            <button class="nav-btn" data-section="tips">进阶技巧</button>
+        </nav>
+    </header>
+
+    <main class="main">
+        <!-- 首页 -->
+        <section id="home" class="section active">
+            <div class="container">
+                <div class="hero">
+                    <h1>学会让 AI 自主工作</h1>
+                    <p>很多人跟 AI 助手说话的方式是错的。学会正确的提示词技巧，让你的 AI 助手像资深员工一样独立完成工作。</p>
+                </div>
+
+                <div class="cards">
+                    <div class="card" data-section="tutorial">
+                        <div class="card-icon">📚</div>
+                        <h3>核心教程</h3>
+                        <p>3分钟学会与 AI 正确对话的黄金法则</p>
+                    </div>
+                    <div class="card" data-section="practice">
+                        <div class="card-icon">🎯</div>
+                        <h3>实战练习</h3>
+                        <p>输入你的提示词，AI 帮你优化改进</p>
+                    </div>
+                    <div class="card" data-section="templates">
+                        <div class="card-icon">📋</div>
+                        <h3>模板库</h3>
+                        <p>复制粘贴常见场景的最佳提示词</p>
+                    </div>
+                </div>
+
+                <div class="principle" style="margin-top: 3rem;">
+                    <h3><span class="principle-number">!</span> 核心认知</h3>
+                    <p>不要把 AI 当搜索引擎或工具，要把它当作<strong>你的下属</strong>。对待下属的方式是：</p>
+                    <ul style="margin-top: 1rem; margin-left: 1.5rem; color: var(--text-muted);">
+                        <li>说清楚<strong>要什么</strong>（目标）</li>
+                        <li>说清楚<strong>怎么做</strong>（方法）</li>
+                        <li>说清楚<strong>什么不能做</strong>（边界）</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教程 -->
+        <section id="tutorial" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>提示词教程</h2>
+                    <p>从入门到进阶的完整指南</p>
+                </div>
+
+                <div class="principle">
+                    <h3><span class="principle-number">1</span> 基础：说清楚要什么</h3>
+                    <p>最常见的错误是：只说一半，让 AI 猜你要什么。</p>
+                    <div class="example-box example-bad">
+                        <div class="example-label">❌ 错误示范</div>
+                        <p>"帮我写个文案"</p>
+                    </div>
+                    <div class="example-box example-good">
+                        <div class="example-label">✓ 正确示范</div>
+                        <p>"帮我写一个朋友圈卖货文案，要求：1. 产品是XX 2. 突出限时优惠 3. 语气亲切但不过度推销 4. 长度100字以内"</p>
+                    </div>
+                </div>
+
+                <div class="principle">
+                    <h3><span class="principle-number">2</span> 进阶：给足上下文</h3>
+                    <p>AI 不是你肚子里的蛔虫，需要了解背景信息。</p>
+                    <div class="example-box example-bad">
+                        <div class="example-label">❌ 错误示范</div>
+                        <p>"分析一下这个数据"</p>
+                    </div>
+                    <div class="example-box example-good">
+                        <div class="example-label">✓ 正确示范</div>
+                        <p>"我是一家电商公司的运营，这是我们上个月的销量数据：[数据]。请分析：1. 销量趋势 2. 热销产品 3. 问题点 4. 下个月建议"</p>
+                    </div>
+                </div>
+
+                <div class="principle">
+                    <h3><span class="principle-number">3</span> 高级：设定角色和风格</h3>
+                    <p>让 AI 进入特定角色，回答更专业、更符合预期。</p>
+                    <div class="example-box example-good">
+                        <div class="example-label">✓ 正确示范</div>
+                        <p>"你是一位有10年经验的资深运营专家，专长是用户增长和活动策划。现在我需要你帮我策划一个拉新活动，预算5万，目标是获取10000新用户。请给出完整方案。"</p>
+                    </div>
+                </div>
+
+                <div class="principle">
+                    <h3><span class="principle-number">★</span> 万能公式</h3>
+                    <p style="font-size: 1.125rem; color: var(--primary); margin-bottom: 1rem;"><strong>角色 + 任务 + 要求 + 格式</strong></p>
+                    <ul style="color: var(--text-muted); margin-left: 1.5rem;">
+                        <li><strong>角色</strong>：你是什么角色（可选）</li>
+                        <li><strong>任务</strong>：具体要做什么</li>
+                        <li><strong>要求</strong>：有什么限制或偏好</li>
+                        <li><strong>格式</strong>：输出格式（可选）</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 练习场 -->
+        <section id="practice" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>实战练习场</h2>
+                    <p>输入你的提示词，AI 帮你优化和改进</p>
+                </div>
+
+                <div class="practice-area">
+                    <h3>输入你的提示词</h3>
+                    <textarea id="userPrompt" placeholder="例如：帮我写个活动方案"></textarea>
+                    <button class="btn" onclick="optimizePrompt()">优化提示词</button>
+                    
+                    <div id="result" class="result">
+                        <h4>🎯 优化建议</h4>
+                        <div id="resultContent"></div>
+                    </div>
+                </div>
+
+                <div class="principle" style="margin-top: 2rem;">
+                    <h3>💡 练习提示</h3>
+                    <p>试着描述一个你实际想让它完成的任务，越详细越好。AI 会帮你指出哪些地方需要改进。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模板库 -->
+        <section id="templates" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>提示词模板库</h2>
+                    <p>一键复制常见场景的最佳提示词</p>
+                </div>
+
+                <div class="template-grid">
+                    <div class="template-card">
+                        <h4>📊 数据分析任务</h4>
+                        <button class="copy-btn" onclick="copyTemplate('template1')">复制</button>
+                        <pre id="template1">你是一位数据分析专家。请分析以下数据：[粘贴数据]
+
+要求：
+1. 找出关键趋势
+2. 发现问题点
+3. 提出具体建议
+
+请用简洁清晰的方式呈现，重要数据用表格展示。</pre>
+                    </div>
+
+                    <div class="template-card">
+                        <h4>📝 内容创作任务</h4>
+                        <button class="copy-btn" onclick="copyTemplate('template2')">复制</button>
+                        <pre id="template2">你是一位资深内容运营。请帮我创作一篇[类型：公众号文章/小红书/朋友圈]。
+
+主题：[主题]
+目标受众：[受众描述]
+核心卖点：[1. 2. 3.]
+风格要求：[正式/活泼/专业/亲切]
+字数要求：[XX字]
+要求：[其他要求]</pre>
+                    </div>
+
+                    <div class="template-card">
+                        <h4>🎯 活动策划任务</h4>
+                        <button class="copy-btn" onclick="copyTemplate('template3')">复制</button>
+                        <pre id="template3">你是一位有10年经验的资深运营专家，擅长活动策划。
+
+请帮我策划一个[活动类型]活动：
+- 活动目标：[目标描述]
+- 预算范围：[预算]
+- 目标用户：[用户画像]
+- 活动时间：[时间]
+- 预期效果：[效果]
+
+请给出完整方案，包括：主题、玩法、节奏、推广、资源需求、预算分配。</pre>
+                    </div>
+
+                    <div class="template-card">
+                        <h4>🤖 让她自主工作</h4>
+                        <button class="copy-btn" onclick="copyTemplate('template4')">复制</button>
+                        <pre id="template4">你是一位非常能干的AI运营助手，智商高、经验丰富的超级专家。
+
+我希望你能够：
+1. 主动思考，发现问题并解决
+2. 遇到不确定的地方先问我确认
+3. 重要决策前先给我建议
+4. 每天主动向我汇报进展
+
+我让你做的事情：[描述任务]
+
+请开始自主工作，有问题随时问我。</pre>
+                    </div>
+
+                    <div class="template-card">
+                        <h4>📧 社群里说话</h4>
+                        <button class="copy-btn" onclick="copyTemplate('template5')">复制</button>
+                        <pre id="template5">你是一个[品牌/产品]的官方助手，需要在社群里发言。
+
+当前情况：[场景描述]
+
+请帮我生成适合说的话，要求：
+1. 符合品牌调性
+2. 口语化、自然
+3. 能引发互动
+4. 不要太营销感
+
+生成3个不同风格的版本让我选择。</pre>
+                    </div>
+
+                    <div class="template-card">
+                        <h4>🔧 批量处理任务</h4>
+                        <button class="copy-btn" onclick="copyTemplate('template6')">复制</button>
+                        <pre id="template6">我需要你帮我批量处理[任务类型]。
+
+任务列表：
+[列表内容]
+
+要求：
+1. 逐条处理，确保准确性
+2. 遇到问题跳过并标注
+3. 处理完成后汇总结果
+4. 给出整体统计和建议
+
+请开始处理。</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 进阶技巧 -->
+        <section id="tips" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>进阶技巧</h2>
+                    <p>让 AI 像资深员工一样聪明</p>
+                </div>
+
+                <div class="tips-grid">
+                    <div class="tip">
+                        <h4>🔄 设置检查点</h4>
+                        <p>"完成每一步后向我确认，再进行下一步"</p>
+                    </div>
+                    <div class="tip">
+                        <h4>📊 要求结构化输出</h4>
+                        <p>"用表格呈现，列：项目、现状、问题、建议"</p>
+                    </div>
+                    <div class="tip">
+                        <h4>🎯 给参考案例</h4>
+                        <p>"参考这个风格：[案例]，帮我写一个类似的"</p>
+                    </div>
+                    <div class="tip">
+                        <h4>⏰ 设定时间线</h4>
+                        <p>"这是一个长期任务，每周向我汇报一次进展"</p>
+                    </div>
+                    <div class="tip">
+                        <h4>🔒 设定边界</h4>
+                        <p>"除了A和B，其他事情你可以自己决定"</p>
+                    </div>
+                    <div class="tip">
+                        <h4>📝 鼓励主动思考</h4>
+                        <p>"除了我说的，如果你觉得有更好的方式，可以提出来"</p>
+                    </div>
+                </div>
+
+                <div class="principle" style="margin-top: 2rem;">
+                    <h3>⚠️ 常见误区</h3>
+                    <ul style="color: var(--text-muted); margin-left: 1.5rem; line-height: 2;">
+                        <li>❌ 一次说太多 → 分成多次对话</li>
+                        <li>❌ 说得太模糊 → 越具体越好</li>
+                        <li>❌ 不给反馈 → 告诉它什么对、什么错</li>
+                        <li>❌ 期望太高 → AI 会犯错，需要检查</li>
+                    </ul>
+                </div>
+
+                <div class="principle" style="margin-top: 1.5rem; border-color: var(--primary);">
+                    <h3>🚀 终极心法</h3>
+                    <p style="font-size: 1.125rem;">把 AI 当作<strong>刚入职的天才实习生</strong>——能力很强但需要明确指导。给足上下文、设定好边界、鼓励它主动思考，它会给你惊喜。</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 导航切换
+        document.querySelectorAll('.nav-btn, .card').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const section = btn.dataset.section;
+                if (!section) return;
+
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                document.querySelector(`[data-section="${section}"]`)?.classList.add('active');
+                document.getElementById(section)?.classList.add('active');
+
+                window.scrollTo(0, 0);
+            });
+        });
+
+        // 复制模板
+        function copyTemplate(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板！');
+            });
+        }
+
+        // 优化提示词
+        function optimizePrompt() {
+            const prompt = document.getElementById('userPrompt').value.trim();
+            const result = document.getElementById('result');
+            const resultContent = document.getElementById('resultContent');
+
+            if (!prompt) {
+                alert('请输入提示词');
+                return;
+            }
+
+            // 模拟 AI 优化（实际应该调用 API）
+            const suggestions = [];
+            
+            if (prompt.length < 20) {
+                suggestions.push('⚠️ 提示词太短了，尽量描述具体一点');
+            }
+            if (!prompt.includes('要') && !prompt.includes('请')) {
+                suggestions.push('💡 建议明确说出"要什么"');
+            }
+            if (prompt.includes('帮我') && prompt.length < 50) {
+                suggestions.push('💡 "帮我"太模糊，可以说"帮我分析"、"帮我写"、"帮我策划"等');
+            }
+
+            if (suggestions.length === 0) {
+                resultContent.innerHTML = `
+                    <p style="color: var(--success);">✅ 你的提示词已经很好了！不过还可以考虑：</p>
+                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem; color: var(--text-muted);">
+                        <li>是否需要设定角色？（如"你是一位资深运营专家"）</li>
+                        <li>是否需要限定格式？（如"用表格呈现"）</li>
+                        <li>是否需要设定边界？（如"不要超过XX字"）</li>
+                    </ul>
+                    <div style="margin-top: 1rem; padding: 1rem; background: var(--bg); border-radius: 8px;">
+                        <strong style="color: var(--primary);">优化后的提示词：</strong>
+                        <p style="margin-top: 0.5rem;">${prompt}（已经很棒了！）</p>
+                    </div>
+                `;
+            } else {
+                resultContent.innerHTML = `
+                    <ul style="margin-left: 1rem; color: var(--text-muted);">
+                        ${suggestions.map(s => `<li style="margin: 0.5rem 0;">${s}</li>`).join('')}
+                    </ul>
+                    <div style="margin-top: 1rem; padding: 1rem; background: var(--bg); border-radius: 8px;">
+                        <strong style="color: var(--primary);">建议这样问：</strong>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">"${prompt}，请注意：1. 具体说明要求 2. 设定输出格式 3. 设定角色（如需要）"</p>
+                    </div>
+                `;
+            }
+
+            result.classList.add('show');
+        }
+    </script>
+</body>
+</html>
